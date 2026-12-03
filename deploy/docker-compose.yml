@@ -8,3 +8,11 @@ services:
     tmpfs: [/var/cache/nginx, /var/run, /tmp]
     mem_limit: 64m
     security_opt: ["no-new-privileges:true"]
+
+# Fixed subnet in 10.x (homelab rule): the default pools are exhausted, and a network
+# that once picked 192.168.0.0/20 took every site down. nginx-proxy joins this network
+# by name (portfolio_default), so the subnet can change without touching it.
+networks:
+  default:
+    ipam:
+      config: [{subnet: 10.92.0.0/24}]
