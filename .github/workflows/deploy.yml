@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SITE_URL: https://eduardoserranotrenado.com
+  SITE_URL: https://portfolio.eduardoserranotrenado.com
 
 jobs:
   test:
