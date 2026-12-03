@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: process.env.SITE_URL ?? 'https://eduardoserranotrenado.com',
+  site: process.env.SITE_URL ?? 'https://portfolio.eduardoserranotrenado.com',
   output: 'static',
   trailingSlash: 'never',
   build: { format: 'file' },
