@@ -1,5 +1,5 @@
 export const SITE_URL = import.meta.env?.SITE ?? 'https://portfolio.eduardoserranotrenado.com';
-export const EMAIL = 'serranotrenado.e@gmail.com';
+export const EMAIL = 'contacto@gubiadigital.es';
 export const LINKEDIN = 'https://www.linkedin.com/in/eduardo-serrano-trenado';
 export const GITHUB = 'https://github.com/Eduu115';
 export const LINKS = {
