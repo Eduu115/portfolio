@@ -80,6 +80,32 @@ const jsonLd = {
     }
     {person && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // Language. Runs after the hreflang links it reads. An explicit choice in the EN/ES switch always wins; otherwise the first page of a
+      // visit follows the browser languages (Spanish if any of them is, else English), like API Arena.
+      // Crawlers and link-preview bots are left alone, so every language keeps its own URL.
+      (() => {
+        try {
+          document.addEventListener('click', (e) => {
+            const a = e.target instanceof Element && e.target.closest('[data-lang-choice]');
+            if (a) localStorage.setItem('lang', a.getAttribute('data-lang-choice'));
+          });
+          if (navigator.webdriver || /bot|crawl|spider|slurp|facebookexternalhit|whatsapp/i.test(navigator.userAgent)) return;
+          const page = document.documentElement.lang;
+          const stored = localStorage.getItem('lang');
+          let want = stored === 'en' || stored === 'es' ? stored : null;
+          if (!want) {
+            if (sessionStorage.getItem('lang-auto')) return;
+            sessionStorage.setItem('lang-auto', '1');
+            const prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+            want = prefs.some((l) => String(l || '').toLowerCase().split('-')[0] === 'es') ? 'es' : 'en';
+          }
+          if (want === page) return;
+          const alt = document.querySelector('link[rel="alternate"][hreflang="' + want + '"]');
+          if (alt) location.replace(new URL(alt.href).pathname + location.search + location.hash);
+        } catch {}
+      })();
+    </script>
   </head>
   <body>
     <SkipLink />

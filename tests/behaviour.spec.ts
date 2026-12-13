@@ -206,3 +206,51 @@ test('reduced motion leaves everything static', async ({ page }, info) => {
   }));
   expect(state).toEqual({ rise: true, reveal: true });
 });
+
+test.describe('language on arrival', () => {
+  // Playwright sets navigator.webdriver, which the script treats like a crawler; real browsers do not.
+  const asVisitor = async (browser: import('@playwright/test').Browser, locale: string) => {
+    const context = await browser.newContext({ locale });
+    await context.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    return context;
+  };
+
+  test('a Spanish browser lands on the Spanish page it asked for', async ({ browser }, info) => {
+    test.skip(!desktop(info.project.name), 'one project is enough');
+    const page = await (await asVisitor(browser, 'es-ES')).newPage();
+    await page.goto('/work/api-arena');
+    await expect(page).toHaveURL(/\/es\/work\/api-arena$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  });
+
+  test('any other browser language lands in English', async ({ browser }, info) => {
+    test.skip(!desktop(info.project.name), 'one project is enough');
+    const page = await (await asVisitor(browser, 'fr-FR')).newPage();
+    await page.goto('/es');
+    await expect(page).toHaveURL(/:4321\/$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+
+  test('a choice in the switch wins over the browser language', async ({ browser }, info) => {
+    test.skip(!desktop(info.project.name), 'one project is enough');
+    const page = await (await asVisitor(browser, 'es-ES')).newPage();
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/es$/);
+    await page.getByRole('group', { name: 'Idioma' }).getByRole('link', { name: 'EN' }).click();
+    await expect(page).toHaveURL(/:4321\/$/);
+    expect(await page.evaluate(() => localStorage.getItem('lang'))).toBe('en');
+    const later = await page.context().newPage();
+    await later.goto('/es');
+    await expect(later).toHaveURL(/:4321\/$/);
+  });
+
+  test('crawlers keep each language on its own URL', async ({ browser }, info) => {
+    test.skip(!desktop(info.project.name), 'one project is enough');
+    const context = await browser.newContext({ locale: 'es-ES', userAgent: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' });
+    await context.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    const page = await context.newPage();
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await expect(page).toHaveURL(/:4321\/$/);
+  });
+});
