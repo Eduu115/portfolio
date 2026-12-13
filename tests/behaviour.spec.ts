@@ -103,7 +103,7 @@ test('copy email writes to the clipboard and announces it', async ({ page, conte
   await page.goto('/');
   const button = page.getByRole('button', { name: 'Copy email address' });
   await button.click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('serranotrenado.e@gmail.com');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('contacto@gubiadigital.es');
   await expect(page.locator('#copy-status')).toHaveText('Email address copied');
   await expect(button).toHaveAttribute('data-state', 'copied');
   await expect(page.locator('#copy-status')).toHaveText('', { timeout: 3000 });
